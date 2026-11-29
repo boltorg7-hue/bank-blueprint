@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock, MailCheck, PencilLine, ShieldCheck } from "lucide-react";
+import { Clock, MailCheck, PencilLine } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 import { AuthShell } from "@/features/auth/components/AuthShell";
@@ -198,44 +198,22 @@ function VerifyEmailPage() {
     void checkStatus();
   }
 
-  const statusCard =
-    verified === true ? (
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-2xl border border-success/40 bg-success-muted p-4 sm:p-5"
-      >
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-        <div>
-          <p className="text-label text-foreground">{en ? "Email verified" : "E-mail vérifié"}</p>
-          <p className="text-body-sm text-muted-foreground">
-            {en
-              ? "You can continue opening your account."
-              : "Vous pouvez poursuivre l’ouverture de votre compte."}
-          </p>
-        </div>
+  const statusCard = (
+    <div
+      role="status"
+      className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5"
+    >
+      <Clock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="text-label text-foreground">{en ? "Check your inbox" : "Vérifiez votre messagerie"}</p>
+        <p className="text-body-sm text-muted-foreground">
+          {en
+            ? "Use the confirmation link in the email. This page does not confirm or unlock registration."
+            : "Utilisez le lien de confirmation reçu par e-mail. Cette page ne confirme ni ne débloque votre inscription."}
+        </p>
       </div>
-    ) : (
-      <div
-        role="status"
-        className="flex items-start gap-3 rounded-2xl border border-border bg-surface p-4 sm:p-5"
-      >
-        <Clock className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="text-label text-foreground">
-            {en ? "Awaiting confirmation" : "En attente de confirmation"}
-          </p>
-          <p className="text-body-sm text-muted-foreground">
-            {verified === null
-              ? en
-                ? "Sign in after clicking the link to see your status."
-                : "Connectez-vous après avoir cliqué sur le lien pour voir votre statut."
-              : en
-                ? "Click the link in the email, then come back here."
-                : "Cliquez sur le lien reçu, puis revenez ici."}
-          </p>
-        </div>
-      </div>
-    );
+    </div>
+  );
 
   return (
     <AuthShell
@@ -260,14 +238,7 @@ function VerifyEmailPage() {
       <div className="space-y-5">
         {statusCard}
 
-        {verified ? (
-          <Button asChild className="w-full touch-target">
-            <Link to="/email-verified">
-              {en ? "Continue my account opening" : "Continuer mon ouverture de compte"}
-            </Link>
-          </Button>
-        ) : (
-          <>
+
             <p className="text-body-sm flex items-start gap-2 rounded-2xl border border-border bg-surface px-4 py-4 leading-relaxed text-muted-foreground">
               <MailCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
               {en
@@ -324,11 +295,7 @@ function VerifyEmailPage() {
               <MailCheck className="size-4" aria-hidden="true" />
               {en ? "Open my inbox" : "Ouvrir ma messagerie"}
             </Button>
-          </>
-        )}
-
-        {!verified ? (
-          editing ? (
+        {editing ? (
             <form
               onSubmit={(event) => void handleChangeEmail(event)}
               className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5"
@@ -397,8 +364,7 @@ function VerifyEmailPage() {
               <PencilLine className="size-4" aria-hidden="true" />
               {en ? "Wrong address? Change my email" : "Adresse incorrecte ? Modifier mon e-mail"}
             </Button>
-          )
-        ) : null}
+          )}
 
         <div className="border-t border-border pt-3">
           <Button asChild variant="ghost" className="touch-target">
