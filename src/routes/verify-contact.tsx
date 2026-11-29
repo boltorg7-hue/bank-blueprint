@@ -86,7 +86,7 @@ function VerifyContactPage() {
     try {
       await verify({ data: { code } });
       await invalidate();
-      await navigate({ to: "/onboarding", replace: true });
+      await navigate({ to: "/app/dashboard", replace: true });
     } catch (e) {
       setError(errorMessage(e, en));
     } finally {
@@ -256,7 +256,7 @@ function VerifyContactPage() {
       )}
 
       <Button asChild variant="ghost" className="mt-3 w-full">
-        <Link to="/onboarding">{en ? "Back to onboarding" : "Retour à l’onboarding"}</Link>
+        <Link to="/app/dashboard">{en ? "Back to customer space" : "Retour à l’espace client"}</Link>
       </Button>
     </OnboardingShell>
   );
