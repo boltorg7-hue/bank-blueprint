@@ -120,11 +120,16 @@ export async function updateProfile(userId: string, input: unknown) {
   const payload: ProfileTable["Update"] = {
     country_of_residence: data.countryOfResidence,
     occupation: data.occupation,
-    phone: data.phone || null,
   };
 
+  // Phone changes must use the hardened RPC, which checks lifecycle state,
+  // locks the normalized number, and rejects numbers already assigned to others.
   if (phoneChanged) {
-    payload.phone_verified_at = null;
+    const { error: phoneError } = await admin.rpc(
+      "customer_change_pending_phone" as never,
+      { _user_id: userId, _phone: data.phone } as never,
+    );
+    if (phoneError) throw new ProfileError("PHONE_CHANGE_FAILED");
   }
 
   if (!locked) {
