@@ -1,73 +1,102 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, ShieldCheck, ArrowRight } from "lucide-react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2 } from "lucide-react";
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/email-verified")({
   ssr: false,
   head: () => ({
     meta: [
       { title: "Adresse e-mail confirmée — RFC FINANCE Bank" },
-      { name: "description", content: "Votre adresse e-mail est confirmée." },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: EmailVerifiedPage,
 });
 
-/** A single-purpose confirmation page; remaining profile steps live in the customer space. */
+/**
+ * Landing page after the confirmation link. The link never opens the
+ * customer space by itself: the customer must explicitly confirm before
+ * continuing to the account-opening steps.
+ */
 function EmailVerifiedPage() {
   const { language } = useLanguage();
   const en = language === "en";
+  const navigate = useNavigate();
+  const [email, setEmail] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+
+  useEffect(() => {
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!data.user) void navigate({ to: "/login", replace: true });
+      else setEmail(data.user.email ?? null);
+    });
+  }, [navigate]);
+
+  const notMe = async () => {
+    setLeaving(true);
+    await supabase.auth.signOut();
+    await navigate({ to: "/login", replace: true });
+  };
 
   return (
     <AuthShell
-      eyebrow={en ? "EMAIL CONFIRMATION" : "CONFIRMATION DE L’E-MAIL"}
+      eyebrow={en ? "Email confirmation" : "Confirmation de l’e-mail"}
       title={en ? "Your email is confirmed" : "Votre adresse e-mail est confirmée"}
       description={
         en
-          ? "Your sign-up access is ready. Complete the rest of your profile from your customer space."
-          : "Votre accès est créé. Vous pourrez compléter le reste de votre profil depuis votre espace client."
-      }
-      aside={
-        <div className="space-y-3 rounded-2xl border border-brand/15 bg-brand/5 p-4 sm:p-5">
-          <ShieldCheck className="size-6 text-brand" aria-hidden="true" />
-          <h2 className="text-heading-sm font-semibold text-foreground">
-            {en ? "Your account stays protected" : "Votre compte reste protégé"}
-          </h2>
-          <p className="text-body-sm leading-relaxed text-muted-foreground">
-            {en
-              ? "Email confirmation alone does not activate banking transactions. Required identity and compliance checks remain separate."
-              : "La confirmation de l’e-mail ne donne pas accès aux opérations bancaires. Les vérifications d’identité et de conformité restent distinctes."}
-          </p>
-        </div>
+          ? "Confirm it is you to continue opening your account."
+          : "Confirmez qu’il s’agit bien de vous pour poursuivre l’ouverture de votre compte."
       }
     >
       <div className="space-y-5">
         <div
           role="status"
-          className="flex items-start gap-3 rounded-2xl border border-success/40 bg-success-muted p-4 sm:p-5"
+          className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-success/40 bg-success-muted p-4"
         >
-          <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden="true" />
-          <div className="min-w-0">
-            <p className="text-label font-semibold text-foreground">
-              {en ? "Confirmation completed" : "Confirmation terminée"}
-            </p>
-            <p className="mt-1 text-body-sm text-muted-foreground">
-              {en
-                ? "You can now access your customer space and complete the information still needed."
-                : "Vous pouvez maintenant accéder à votre espace client et compléter les informations encore nécessaires."}
-            </p>
-          </div>
+          <CheckCircle2 className="size-5 text-success" aria-hidden="true" />
+          <p className="min-w-0 truncate text-label font-semibold text-foreground">
+            {email ?? "…"}
+          </p>
         </div>
 
-        <Button asChild className="w-full touch-target">
-          <Link to="/app/dashboard">
-            {en ? "Go to my customer space" : "Accéder à mon espace client"}
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+        <div className="flex items-start gap-3 rounded-2xl border border-border p-4">
+          <Checkbox
+            id="confirm-identity"
+            checked={accepted}
+            onCheckedChange={(value) => setAccepted(value === true)}
+            className="mt-0.5"
+          />
+          <Label htmlFor="confirm-identity" className="text-body-sm font-normal leading-relaxed">
+            {en
+              ? "This address is mine and I want to continue opening my account."
+              : "Cette adresse m’appartient et je souhaite poursuivre l’ouverture de mon compte."}
+          </Label>
+        </div>
+
+        <Button
+          className="w-full touch-target"
+          disabled={!accepted || !email}
+          onClick={() => void navigate({ to: "/onboarding" })}
+        >
+          {en ? "Confirm and continue" : "Valider et continuer"}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          className="w-full touch-target"
+          disabled={leaving}
+          onClick={() => void notMe()}
+        >
+          {en ? "This is not me — sign out" : "Ce n’est pas moi — me déconnecter"}
         </Button>
       </div>
     </AuthShell>

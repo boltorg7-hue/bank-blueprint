@@ -259,21 +259,6 @@ function VerifyEmailPage() {
             ? "We sent a confirmation link to your email address."
             : "Nous avons envoyé un lien de confirmation à votre adresse e-mail."
       }
-      aside={
-        <div className="rounded-2xl border border-brand/15 bg-brand/5 p-4 sm:p-5">
-          <div className="mb-3 flex size-10 items-center justify-center rounded-xl bg-background text-brand shadow-sm">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </div>
-          <h2 className="text-heading-sm font-semibold text-foreground">
-            {en ? "Keep your account secure" : "Protégez votre compte"}
-          </h2>
-          <p className="text-body-sm mt-2 leading-relaxed text-muted-foreground">
-            {en
-              ? "Only use confirmation links sent to your own email address. Never forward a verification link or share a security code."
-              : "Utilisez uniquement les liens envoyés à votre propre adresse e-mail. Ne transférez jamais un lien de vérification et ne partagez aucun code de sécurité."}
-          </p>
-        </div>
-      }
     >
       <div className="space-y-5">
         {statusCard}

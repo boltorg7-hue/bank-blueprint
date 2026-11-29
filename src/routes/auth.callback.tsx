@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AlertTriangle, LockKeyhole, MailCheck } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { Spinner } from "@/components/ui/spinner";
@@ -177,19 +177,6 @@ function AuthCallbackPage() {
               {en ? "One moment…" : "Un instant…"}
             </p>
           </div>
-        </div>
-        <div className="flex items-center gap-2 text-caption text-muted-foreground">
-          {en ? (
-            <>
-              <LockKeyhole className="size-4 shrink-0" aria-hidden="true" />
-              <span>Your credentials are protected during this step.</span>
-            </>
-          ) : (
-            <>
-              <MailCheck className="size-4 shrink-0" aria-hidden="true" />
-              <span>Vos informations restent protégées pendant cette étape.</span>
-            </>
-          )}
         </div>
       </div>
     </AuthShell>

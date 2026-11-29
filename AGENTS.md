@@ -21,3 +21,4 @@ Recoverable admin conflicts return typed action results instead of thrown server
 RFC is presented as a traditional bank founded in 1972, never as a digital bank; online access is a service channel, not the institution's identity.
 Keep missing migrated RPC and table-column contracts in narrowly scoped local database type extensions until generated types catch up; this preserves argument checking without editing managed files.
 Identity-document previews check the authenticated owner's row and storage prefix before issuing a short-lived private URL; this prevents cross-customer access.
+- The email-confirmation link lands on /email-verified, which requires an explicit customer confirmation before continuing to /onboarding; a link must never open the customer space by itself.

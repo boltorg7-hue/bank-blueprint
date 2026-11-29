@@ -65,14 +65,6 @@ function RegisterPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 py-1">
-            <span className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-border" />
-            <span className="text-caption rounded-full border border-border bg-background px-3 py-1 text-muted-foreground">
-              {en ? "QUICK SIGN-UP" : "INSCRIPTION RAPIDE"}
-            </span>
-            <span className="h-px flex-1 bg-gradient-to-l from-transparent via-border to-border" />
-          </div>
-
           <div className="space-y-3">
             <GoogleSignInButton
               disabled={oauthPending}
@@ -95,22 +87,6 @@ function RegisterPage() {
             </p>
           ) : null}
 
-          <div className="space-y-3 border-t border-border pt-5">
-            <div className="flex items-start gap-3">
-              <LockKeyhole className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-              <p className="text-body-sm text-muted-foreground">
-                {en ? "Your sign-in details stay protected." : "Vos identifiants restent protégés."}
-              </p>
-            </div>
-            <div className="flex items-start gap-3">
-              <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" aria-hidden="true" />
-              <p className="text-body-sm text-muted-foreground">
-                {en
-                  ? "Identity checks are completed before banking access is activated."
-                  : "Les vérifications d'identité sont effectuées avant l'activation de l'accès bancaire."}
-              </p>
-            </div>
-          </div>
         </div>
       }
       footer={
