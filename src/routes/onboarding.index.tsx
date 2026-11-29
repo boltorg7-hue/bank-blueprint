@@ -74,6 +74,7 @@ function OnboardingHome() {
   const resume = nextOnboardingRoute(context);
   const englishTaskTitles: Record<string, string> = {
     email: "Email address confirmed",
+    phone: "Phone number verified",
     profile: "Personal information",
     address: "Residential address",
     documents: "Identity verification",
@@ -82,6 +83,9 @@ function OnboardingHome() {
     "legal-consent": "Legal consent",
   };
   const englishTaskDescriptions: Record<string, string> = {
+    phone: context.profile.phone && context.profile.phone_verified_at
+      ? "Your phone number is confirmed."
+      : "Confirm your phone number to secure your account.",
     email: context.emailVerified
       ? "Your email address is confirmed."
       : "Confirm your email address to secure your account.",
