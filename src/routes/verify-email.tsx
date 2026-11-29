@@ -306,11 +306,26 @@ function VerifyEmailPage() {
               type="button"
               variant="outline"
               className="w-full touch-target"
-              loading={checking}
-              onClick={() => void checkStatus()}
+              disabled={!target}
+              onClick={() => {
+                const domain = target.split("@")[1]?.toLowerCase() ?? "";
+                const inbox =
+                  domain === "gmail.com" || domain.endsWith(".gmail.com")
+                    ? "https://mail.google.com/mail/u/0/#inbox"
+                    : ["outlook.com", "hotmail.com", "live.com", "msn.com"].includes(domain)
+                      ? "https://outlook.live.com/mail/0/inbox"
+                      : domain === "yahoo.com" || domain.endsWith(".yahoo.com")
+                        ? "https://mail.yahoo.com/"
+                        : domain === "icloud.com" || domain === "me.com" || domain === "mac.com"
+                          ? "https://www.icloud.com/mail"
+                          : domain === "proton.me" || domain === "protonmail.com"
+                            ? "https://mail.proton.me/"
+                            : "https://mail.google.com/mail/u/0/#inbox";
+                window.open(inbox, "_blank", "noopener,noreferrer");
+              }}
             >
-              <RefreshCw className="size-4" aria-hidden="true" />
-              {en ? "I've confirmed — check my status" : "J’ai confirmé — vérifier mon statut"}
+              <MailCheck className="size-4" aria-hidden="true" />
+              {en ? "Open my inbox" : "Ouvrir ma messagerie"}
             </Button>
           </>
         )}
