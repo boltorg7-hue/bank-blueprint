@@ -598,3 +598,40 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * ISO/IEC 7810 ID-1 bank card surface (85.60 × 53.98 mm) shared by the
+ * dashboard, transfer and history screens.
+ * ------------------------------------------------------------------------- */
+:root {
+  --bank-card-from: #17252D;
+  --bank-card-via: #1F3A44;
+  --bank-card-to: #0E5A5C;
+  --bank-card-gold: oklch(0.86 0.09 85);
+  --bank-card-shadow: 0 18px 40px -18px color-mix(in oklab, #17252D 55%, transparent);
+}
+
+.bank-card-container {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: oklch(0.98 0.005 250);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in oklab, var(--bank-card-gold) 22%, transparent), transparent 60%),
+    linear-gradient(135deg, var(--bank-card-from), var(--bank-card-via) 55%, var(--bank-card-to));
+  box-shadow: var(--bank-card-shadow);
+}
+
+.bank-card-iso {
+  aspect-ratio: 85.6 / 53.98;
+  border-radius: calc(3.18 / 85.6 * 100cqw + 0.6rem);
+  container-type: inline-size;
+}
+
+.bank-card-chip {
+  background: linear-gradient(135deg, var(--bank-card-gold), oklch(0.75 0.1 75));
+}
+
+.text-bank-gold {
+  color: var(--bank-card-gold);
+}

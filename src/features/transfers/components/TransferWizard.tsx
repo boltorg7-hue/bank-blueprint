@@ -23,6 +23,7 @@ import { AddBeneficiaryDialog } from "@/features/beneficiaries/components/AddBen
 import { AddExternalBeneficiaryDialog } from "@/features/beneficiaries/components/AddExternalBeneficiaryDialog";
 import { useBeneficiaries } from "@/features/beneficiaries/hooks/useBeneficiaries";
 import { useCustomerAccounts } from "@/features/accounts/hooks/useAccounts";
+import { IsoBankCard } from "@/features/accounts/components/IsoBankCard";
 import {
   useConfirmTransfer,
   useInitiateTransfer,
@@ -207,6 +208,32 @@ export function TransferWizard({
         }
         currentIndex={stepIndex}
       />
+
+      {stepIndex < 3 && source ? (
+        <IsoBankCard
+          className="motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95"
+          eyebrow={source.displayName}
+          label={
+            amountMinor !== null && amountMinor > 0
+              ? en ? "Amount to send" : "Montant à envoyer"
+              : en ? "Available balance" : "Solde disponible"
+          }
+          value={
+            amountMinor !== null && amountMinor > 0
+              ? formatMoneyFromMinor(amountMinor, { currency, minorUnitScale: 10 ** minorUnit })
+              : available !== null
+                ? formatMoneyFromMinor(available, { currency, minorUnitScale: 10 ** minorUnit })
+                : "—"
+          }
+          caption={
+            amountMinor !== null && amountMinor > 0
+              ? `≈ ${formatUsdtFromMinor(usdMinorToUsdtMinor(amountMinor))}`
+              : undefined
+          }
+          maskedNumber={source.maskedNumber}
+          footerRight={beneficiary ? `→ ${beneficiary.displayName}` : null}
+        />
+      ) : null}
 
       {stepIndex === 0 ? (
         <Card className="space-y-5 p-4 sm:p-5">

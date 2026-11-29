@@ -12,6 +12,11 @@ import {
 } from "@/features/transactions/components/TransactionFilters";
 import { TransactionList } from "@/features/transactions/components/TransactionList";
 import { TransactionTable } from "@/features/transactions/components/TransactionTable";
+import { IsoBankCard } from "@/features/accounts/components/IsoBankCard";
+import { useCustomerAccounts } from "@/features/accounts/hooks/useAccounts";
+import { usePrivacyMode } from "@/components/providers/PrivacyModeProvider";
+import { PRIVACY_PLACEHOLDER } from "@/lib/format/mask";
+import { formatMoneyFromMinor } from "@/lib/format/currency";
 
 /**
  * Full transaction history (§86 – §94). Server-side pagination and filtering:
@@ -34,6 +39,13 @@ export function TransactionHistory({
   const { language } = useLanguage();
   const en = language === "en";
   const [cursor, setCursor] = useState<string | null>(null);
+  const { privacyMode } = usePrivacyMode();
+  const accountsQuery = useCustomerAccounts();
+  const accountList = accountsQuery.data ?? [];
+  const cardAccount =
+    accountList.find((a) => a.reference === accountReference) ??
+    accountList.find((a) => a.isPrimary) ??
+    accountList[0];
   const [cursorHistory, setCursorHistory] = useState<string[]>([]);
 
   const request = {
@@ -97,6 +109,28 @@ export function TransactionHistory({
 
   return (
     <div className="space-y-4">
+      {showFilters && cardAccount?.balance ? (
+        <IsoBankCard
+          eyebrow={cardAccount.displayName}
+          label={en ? "Available balance" : "Solde disponible"}
+          value={
+            privacyMode
+              ? PRIVACY_PLACEHOLDER
+              : formatMoneyFromMinor(cardAccount.balance.availableBalanceMinor, {
+                  currency: cardAccount.currency,
+                  minorUnitScale: 10 ** cardAccount.minorUnit,
+                })
+          }
+          caption={
+            data
+              ? en
+                ? `${data.items.length} transactions shown`
+                : `${data.items.length} opérations affichées`
+              : undefined
+          }
+          maskedNumber={cardAccount.maskedNumber}
+        />
+      ) : null}
       {showFilters ? <TransactionFilters filters={filters} onChange={updateFilters} /> : null}
 
       {isPending ? (

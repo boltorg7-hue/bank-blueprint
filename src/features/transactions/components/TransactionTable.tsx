@@ -32,7 +32,7 @@ export function TransactionTable({ items }: { items: CustomerTransactionDto[] })
   const en = language === "en";
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-surface">
+    <div className="overflow-x-auto native-surface rounded-2xl border border-border bg-surface">
       <Table className="min-w-[760px]">
         <caption className="sr-only">{en ? "Your transaction history, newest first" : "Historique de vos opérations, du plus récent au plus ancien"}</caption>
         <TableHeader>
@@ -49,7 +49,7 @@ export function TransactionTable({ items }: { items: CustomerTransactionDto[] })
         <TableBody>
           {items.map((item) => (
             <TableRow key={`${item.reference}-${item.direction}`}>
-              <TableCell className="whitespace-nowrap text-muted-foreground">
+              <TableCell className="money-value whitespace-nowrap font-mono text-xs tabular-nums text-muted-foreground">
                 {formatDateTime(item.occurredAt)}
               </TableCell>
               <TableCell className="max-w-[22ch] truncate">
@@ -71,7 +71,7 @@ export function TransactionTable({ items }: { items: CustomerTransactionDto[] })
               </TableCell>
               <TableCell className="text-right whitespace-nowrap">
                 <span
-                  className="text-numeric tabular-nums"
+                  className={`money-value text-numeric font-mono font-semibold tabular-nums ${item.direction === "INCOMING" ? "text-success" : "text-foreground"}`}
                   aria-label={transactionAmountAriaLabel(
                     item.amountMinor,
                     item.currency,
