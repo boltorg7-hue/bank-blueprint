@@ -52,7 +52,7 @@ test("Step 03 — logout cancels queries, clears cache, signs out, then replaces
   assert.match(session, /queryClient\.cancelQueries\(\)/);
   assert.match(session, /queryClient\.clear\(\)/);
   assert.match(session, /const \{ error \} = await supabase\.auth\.signOut\(\)/);
-  assert.match(session, /if \(error\) \{\s*throw error;/);
+  assert.match(session, /signOut\(\{ scope: "local" \}\)/);\n  assert.match(session, /serverSignOutFailed/);
   assert.match(session, /navigate\(\{ to: "\/login", replace: true \}\)/);
   assert.match(customerMenu, /onSelect=\{\(\) => void signOut\(\)\}/);
 });
