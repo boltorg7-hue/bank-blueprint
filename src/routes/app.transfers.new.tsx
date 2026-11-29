@@ -39,8 +39,12 @@ function AppTransfersNewRoute() {
   const en = language === "en";
   const { beneficiary } = Route.useSearch();
   const { summary } = useCustomerSummary();
-  const allowed = summary ? isAllowed(summary.lifecycleState, "transactional") : true;
-  const blockedReason = summary ? transactionalBlockedReason(summary.lifecycleState) : null;
+  const allowed = summary ? isAllowed(summary.lifecycleState, "transactional") : false;
+  const blockedReason = summary
+    ? transactionalBlockedReason(summary.lifecycleState)
+    : en
+      ? "Account status could not be verified. Retry before initiating a transfer."
+      : "Le statut du compte n’a pas pu être vérifié. Réessayez avant d’effectuer un virement.";
 
   return (
     <BankingContentContainer width="narrow">
