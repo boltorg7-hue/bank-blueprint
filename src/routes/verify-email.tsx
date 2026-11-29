@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Clock, MailCheck, PencilLine, RefreshCw, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Clock, MailCheck, PencilLine, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 
 import { AuthShell } from "@/features/auth/components/AuthShell";
@@ -40,7 +40,6 @@ function VerifyEmailPage() {
   const en = language === "en";
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [verified, setVerified] = useState<boolean | null>(null);
-  const [checking, setChecking] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
@@ -54,12 +53,10 @@ function VerifyEmailPage() {
   const navigate = useNavigate();
 
   const checkStatus = useCallback(async () => {
-    setChecking(true);
     await supabase.auth.refreshSession().catch(() => undefined);
     const { data } = await supabase.auth.getUser();
     setSessionEmail(data.user?.email ?? null);
     setVerified(data.user ? Boolean(data.user.email_confirmed_at) : null);
-    setChecking(false);
   }, []);
 
   useEffect(() => {
