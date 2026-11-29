@@ -18,6 +18,7 @@ export type OnboardingTask = {
 };
 
 export const ONBOARDING_FLOW: { id: string; label: string; route: AppPath }[] = [
+  { id: "phone", label: "Téléphone", route: "/verify-contact" },
   { id: "profile", label: "Informations", route: "/app/profile/personal" },
   { id: "address", label: "Adresse", route: "/onboarding/address" },
   { id: "documents", label: "Identité", route: "/onboarding/documents" },
@@ -68,6 +69,7 @@ export function isSubmitted(context: CustomerContext): boolean {
 
 export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[] {
   const emailDone = Boolean(context.email && context.emailVerified);
+  const phoneDone = Boolean(context.profile.phone && context.profile.phone_verified_at);
   const profileDone = isProfileComplete(context);
   const addressDone = Boolean(context.address);
   const documentsDone = hasIdentityDocument(context) && hasProofOfAddress(context);
@@ -86,10 +88,20 @@ export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[]
       route: "/verify-email",
     },
     {
+      id: "phone",
+      title: "Téléphone vérifié",
+      description: phoneDone
+        ? "Votre numéro de téléphone est confirmé."
+        : "Confirmez votre numéro de téléphone pour sécuriser votre compte.",
+      status: phoneDone ? "done" : emailDone ? "current" : "todo",
+      required: true,
+      route: "/verify-contact",
+    },
+    {
       id: "profile",
       title: "Informations personnelles",
       description: "Nom, date de naissance, nationalité, pays de résidence et profession.",
-      status: profileDone ? "done" : emailDone ? "current" : "todo",
+      status: profileDone ? "done" : emailDone && phoneDone ? "current" : "todo",
       required: true,
       route: "/app/profile/personal",
     },
@@ -97,7 +109,7 @@ export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[]
       id: "address",
       title: "Adresse de résidence",
       description: "Adresse complète, adaptée au format de votre pays.",
-      status: addressDone ? "done" : profileDone ? "current" : "todo",
+      status: addressDone ? "done" : profileDone && phoneDone ? "current" : "todo",
       required: true,
       route: "/onboarding/address",
     },
@@ -111,7 +123,7 @@ export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[]
         ? "done"
         : documentsDeferred
           ? "blocked"
-          : addressDone
+          : addressDone && phoneDone
             ? "current"
             : "todo",
       required: false,
@@ -145,6 +157,8 @@ export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[]
 /** Next incomplete step, used to resume onboarding where the customer left off (§29). */
 export function nextOnboardingRoute(context: CustomerContext): AppPath {
   if (isSubmitted(context) || hasDeferredDocuments(context)) return "/onboarding/status";
+  if (!context.emailVerified) return "/verify-email";
+  if (!context.profile.phone || !context.profile.phone_verified_at) return "/verify-contact";
   if (!isProfileComplete(context)) return "/app/profile/personal";
   if (!context.address) return "/onboarding/address";
   if (!hasIdentityDocument(context) || !hasProofOfAddress(context)) return "/onboarding/documents";
