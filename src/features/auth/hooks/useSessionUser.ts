@@ -44,21 +44,36 @@ export function useSignOut() {
   const navigate = useNavigate();
 
   return async function signOut() {
+    await queryClient.cancelQueries();
+    let serverSignOutFailed = false;
+
     try {
-      await queryClient.cancelQueries();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     } catch {
-      toast.error(
-        language === "en"
-          ? "Sign-out could not be completed. Please try again."
-          : "La déconnexion n’a pas abouti. Réessayez.",
-      );
-      return false;
+      serverSignOutFailed = true;
+      // Ensure the browser session is removed even if global token revocation fails.
+      try {
+        const { error } = await supabase.auth.signOut({ scope: "local" });
+        if (error) throw error;
+      } catch {
+        toast.error(
+          language === "en"
+            ? "Local sign-out failed. Please close this browser session and retry."
+            : "La déconnexion locale a échoué. Fermez cette session et réessayez.",
+        );
+      }
     }
 
     queryClient.clear();
     await navigate({ to: "/login", replace: true });
+    if (serverSignOutFailed) {
+      toast.error(
+        language === "en"
+          ? "This device was signed out, but server-side session revocation could not be confirmed."
+          : "Cet appareil est déconnecté, mais la révocation serveur n’a pas pu être confirmée.",
+      );
+    }
     return true;
   };
 }
