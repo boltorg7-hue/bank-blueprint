@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { maskEmail, signUpErrorMessage } from "@/features/auth/lib/auth-errors";
+import { maskEmail } from "@/features/auth/lib/auth-errors";
 import { publicMeta } from "@/features/public/lib/seo";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -39,7 +39,6 @@ function VerifyEmailPage() {
   const { language } = useLanguage();
   const en = language === "en";
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
-  const [verified, setVerified] = useState<boolean | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [notice, setNotice] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [pending, setPending] = useState(false);
@@ -56,7 +55,6 @@ function VerifyEmailPage() {
     await supabase.auth.refreshSession().catch(() => undefined);
     const { data } = await supabase.auth.getUser();
     setSessionEmail(data.user?.email ?? null);
-    setVerified(data.user ? Boolean(data.user.email_confirmed_at) : null);
   }, []);
 
   useEffect(() => {
