@@ -29,7 +29,9 @@ assert.match(
   profileService,
   /const phoneChanged = \(currentProfile\.phone \?\? ""\) !== data\.phone/,
 );
-assert.match(profileService, /payload\.phone_verified_at = null/);
+assert.match(profileService, /customer_change_pending_phone/);
+assert.match(profileService, /PHONE_CHANGE_FAILED/);
+assert.doesNotMatch(profileService, /payload\.phone_verified_at = null/);
 assert.match(profileService, /from\("customer_addresses"\)/);
 
 console.log("CUSTOMER PROFILE PERSONAL AND ADDRESS CERTIFICATION: PASS");
