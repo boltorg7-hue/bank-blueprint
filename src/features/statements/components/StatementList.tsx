@@ -41,9 +41,9 @@ const STATUS_LABEL_EN: Record<DocumentLifecycleStatus, string> = {
 };
 
 /** period_end is exclusive server-side; the label shows the last covered day. */
-function periodLabel(statement: StatementDto): string {
+function periodLabel(statement: StatementDto, en = false): string {
   const end = new Date(new Date(statement.periodEnd).getTime() - 86_400_000);
-  return `${formatDate(statement.periodStart)} → ${formatDate(end)}`;
+  return `${formatDate(statement.periodStart, en ? "en-GB" : "fr-FR")} → ${formatDate(end, en ? "en-GB" : "fr-FR")}`;
 }
 
 function StatementRow({ statement, en }: { statement: StatementDto; en: boolean }) {
@@ -71,15 +71,15 @@ function StatementRow({ statement, en }: { statement: StatementDto; en: boolean 
     <Card className="group flex h-full flex-col gap-4 overflow-hidden p-4 motion-safe:transition-[box-shadow,border-color,transform] motion-safe:duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <FileText aria-hidden className="size-5" />
           </span>
           <div className="min-w-0 space-y-1">
-            <p className="text-sm font-semibold text-foreground">{periodLabel(statement)}</p>
-            <p className="truncate text-caption text-muted-foreground">
+            <p className="font-mono tabular-nums text-sm font-semibold text-foreground">{periodLabel(statement, en)}</p>
+            <p className="break-words text-caption text-muted-foreground">
               {statement.accountDisplayName} · {statement.accountReference}
             </p>
-            <p className="truncate font-mono text-[11px] text-muted-foreground">
+            <p className="break-all font-mono tabular-nums text-[11px] text-muted-foreground">
               {statement.reference}
             </p>
           </div>
@@ -90,12 +90,12 @@ function StatementRow({ statement, en }: { statement: StatementDto; en: boolean 
         />
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border/70 bg-muted/30 p-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-4 border-y border-border/70 py-4">
         {balances.map((cell) => (
           <div key={cell.label} className="min-w-0 space-y-1">
             <dt className="text-caption text-muted-foreground">{cell.label}</dt>
             <dd
-              className={`truncate text-numeric text-sm font-semibold ${cell.highlight ? "text-primary" : "text-foreground"}`}
+              className={`break-words font-mono tabular-nums text-sm font-semibold ${cell.highlight ? "text-primary" : cell.label === (en ? "Credits" : "Crédits") ? "text-success" : "text-foreground"}`}
             >
               {cell.value}
             </dd>
@@ -104,14 +104,14 @@ function StatementRow({ statement, en }: { statement: StatementDto; en: boolean 
       </dl>
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-3">
-        <p className="text-caption text-muted-foreground">
+        <p className="tabular-nums text-caption text-muted-foreground">
           {statement.transactionCount} {en ? "transactions" : "opération(s)"}
           {statement.generatedAt
-            ? ` · ${en ? "Issued" : "Édité"} ${formatDate(statement.generatedAt)}`
+            ? ` · ${en ? "Issued" : "Édité"} ${formatDate(statement.generatedAt, en ? "en-GB" : "fr-FR")}`
             : ""}
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" asChild>
+          <Button size="sm" variant="outline" className="min-h-11" asChild>
             <Link to="/app/statements/$statementRef" params={{ statementRef: statement.reference }}>
               {en ? "View details" : "Consulter"}
             </Link>
@@ -144,13 +144,13 @@ export function StatementList() {
         statement.reference,
         statement.accountDisplayName,
         statement.accountReference,
-        periodLabel(statement),
+        periodLabel(statement, en),
       ]
         .join(" ")
         .toLocaleLowerCase()
         .includes(query),
     );
-  }, [data, search]);
+  }, [data, search, en]);
 
   if (isPending) return <SkeletonBlock lines={6} />;
   if (isError) return <ErrorState onRetry={() => void refetch()} />;
@@ -195,7 +195,7 @@ export function StatementList() {
                 : "Rechercher par période, compte ou référence"
             }
             aria-label={en ? "Search statements" : "Rechercher des relevés"}
-            className="pl-9"
+            className="min-h-11 pl-9"
           />
         </div>
       </div>

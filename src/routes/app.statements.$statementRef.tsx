@@ -7,8 +7,12 @@ import { StatementPreview } from "@/features/statements/components/StatementPrev
 export const Route = createFileRoute("/app/statements/$statementRef")({
   head: () => ({
     meta: [
+      { property: "og:title", content: "Détail du relevé — RFC FINANCE Bank" },
+      { property: "og:description", content: "Consultez les soldes et opérations de votre relevé de compte officiel RFC." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
-      { title: "Relevé de compte — RFC" },
+      { title: "Détail du relevé — RFC FINANCE Bank" },
       { name: "description", content: "Détail d'un relevé de compte officiel." },
     ],
   }),

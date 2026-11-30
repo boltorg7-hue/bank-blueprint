@@ -22,3 +22,5 @@ RFC is presented as a traditional bank founded in 1972, never as a digital bank;
 Keep missing migrated RPC and table-column contracts in narrowly scoped local database type extensions until generated types catch up; this preserves argument checking without editing managed files.
 Identity-document previews check the authenticated owner's row and storage prefix before issuing a short-lived private URL; this prevents cross-customer access.
 - The email-confirmation link lands on /email-verified, which requires an explicit customer confirmation before continuing to /onboarding; a link must never open the customer space by itself.
+
+Statement screens reuse IsoBankCard for account and closing-balance summaries, with tabular figures from authoritative snapshots; this keeps banking presentation consistent without recomputing financial data.

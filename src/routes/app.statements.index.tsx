@@ -9,8 +9,12 @@ import { StatementList } from "@/features/statements/components/StatementList";
 export const Route = createFileRoute("/app/statements/")({
   head: () => ({
     meta: [
+      { property: "og:title", content: "Relevés mensuels — RFC FINANCE Bank" },
+      { property: "og:description", content: "Consultez vos relevés mensuels, soldes de clôture et documents officiels RFC." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
-      { title: "Relevés — RFC" },
+      { title: "Relevés mensuels — RFC FINANCE Bank" },
       { name: "description", content: "Vos relevés de compte périodiques, prêts à télécharger." },
     ],
   }),

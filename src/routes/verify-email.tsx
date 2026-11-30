@@ -178,7 +178,7 @@ function VerifyEmailPage() {
       const text =
         result.code === "RATE_LIMITED"
           ? rateMessage(result.retryAfter)
-          : (messages[result.code] ?? messages["SEND_FAILED"])![en ? 1 : 0];
+          : (messages[result.code] ?? messages["SEND_FAILED"])?.[en ? 1 : 0] ?? (en ? "Please try again later." : "Réessayez plus tard.");
       setNotice({ tone: "error", text });
       return;
     }
@@ -216,15 +216,7 @@ function VerifyEmailPage() {
   return (
     <AuthShell
       eyebrow={en ? "ACCOUNT VERIFICATION" : "VÉRIFICATION DU COMPTE"}
-      title={
-        verified
-          ? en
-            ? "Your email is confirmed"
-            : "Votre e-mail est confirmé"
-          : en
-            ? "Check your inbox"
-            : "Vérifiez votre messagerie"
-      }
+      title={en ? "Check your inbox" : "Vérifiez votre messagerie"}
       description={
         target
           ? `${en ? "Confirmation link sent to" : "Lien de confirmation envoyé à"} ${maskEmail(target)}.`
@@ -274,6 +266,7 @@ function VerifyEmailPage() {
               className="w-full touch-target"
               disabled={!target}
               onClick={() => {
+                if (!target) return;
                 const domain = target.split("@")[1]?.toLowerCase() ?? "";
                 const inbox =
                   domain === "gmail.com" || domain.endsWith(".gmail.com")

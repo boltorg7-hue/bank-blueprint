@@ -4,7 +4,10 @@ import { useLanguage } from "@/components/providers/LanguageProvider";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { IsoBankCard } from "@/features/accounts/components/IsoBankCard";
+import { usePrivacyMode } from "@/components/providers/PrivacyModeProvider";
+import { PRIVACY_PLACEHOLDER } from "@/lib/format/mask";
+import { formatMoneyFromMinor } from "@/lib/format/currency";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import {
@@ -57,6 +60,7 @@ export function StatementGenerator() {
   const en = language === "en";
   const accounts = useCustomerAccounts();
   const request = useRequestStatement();
+  const { privacyMode } = usePrivacyMode();
   const months = useMemo(() => monthlyOptions(en ? "en-GB" : "fr-FR"), [en]);
 
   const [accountReference, setAccountReference] = useState("");
@@ -71,6 +75,8 @@ export function StatementGenerator() {
     selectableAccounts.find((account) => account.isPrimary)?.reference ||
     selectableAccounts[0]?.reference ||
     "";
+
+  const cardAccount = selectableAccounts.find((account) => account.reference === effectiveAccount);
 
   const canSubmit =
     effectiveAccount.length > 0 &&
@@ -121,9 +127,22 @@ export function StatementGenerator() {
   };
 
   return (
-    <Card className="overflow-hidden border-primary/15 bg-gradient-to-br from-primary/[0.08] via-card to-card p-4 sm:p-6">
+    <section className="space-y-6" aria-label={en ? "Create a statement" : "Éditer un relevé"}>
+      {cardAccount?.balance ? (
+        <IsoBankCard
+          eyebrow={cardAccount.currency}
+          label={en ? "Available balance" : "Solde disponible"}
+          value={privacyMode ? PRIVACY_PLACEHOLDER : formatMoneyFromMinor(cardAccount.balance.availableBalanceMinor, {
+            currency: cardAccount.currency,
+            minorUnitScale: 10 ** cardAccount.minorUnit,
+          })}
+          caption={cardAccount.displayName}
+          maskedNumber={cardAccount.maskedNumber}
+          footerRight={en ? "Statements" : "Relevés"}
+        />
+      ) : null}
       <div className="flex items-start gap-3">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Landmark aria-hidden className="size-5" />
         </span>
         <div className="space-y-1">
@@ -146,7 +165,7 @@ export function StatementGenerator() {
             onValueChange={setAccountReference}
             disabled={accounts.isPending || selectableAccounts.length === 0}
           >
-            <SelectTrigger id="statement-account">
+            <SelectTrigger className="min-h-11 tabular-nums" id="statement-account">
               <SelectValue placeholder={en ? "Select an account" : "Sélectionnez un compte"} />
             </SelectTrigger>
             <SelectContent>
@@ -165,7 +184,7 @@ export function StatementGenerator() {
             value={periodKind}
             onValueChange={(value) => setPeriodKind(value as StatementPeriodKind)}
           >
-            <SelectTrigger id="statement-period-kind">
+            <SelectTrigger className="min-h-11 tabular-nums" id="statement-period-kind">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -181,7 +200,7 @@ export function StatementGenerator() {
           <div className="space-y-2 sm:col-span-2">
             <Label htmlFor="statement-month">{en ? "Month" : "Mois"}</Label>
             <Select value={month} onValueChange={setMonth}>
-              <SelectTrigger id="statement-month">
+              <SelectTrigger className="min-h-11 tabular-nums" id="statement-month">
                 <SelectValue placeholder={en ? "Select a month" : "Sélectionnez un mois"} />
               </SelectTrigger>
               <SelectContent>
@@ -200,6 +219,7 @@ export function StatementGenerator() {
               <Input
                 id="statement-start"
                 type="date"
+                className="min-h-11 min-w-0 font-mono tabular-nums"
                 value={customStart}
                 onChange={(event) => setCustomStart(event.target.value)}
               />
@@ -209,6 +229,7 @@ export function StatementGenerator() {
               <Input
                 id="statement-end"
                 type="date"
+                className="min-h-11 min-w-0 font-mono tabular-nums"
                 value={customEnd}
                 onChange={(event) => setCustomEnd(event.target.value)}
               />
@@ -232,6 +253,6 @@ export function StatementGenerator() {
             ? "Create statement"
             : "Éditer le relevé"}
       </Button>
-    </Card>
+    </section>
   );
 }

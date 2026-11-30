@@ -2,6 +2,9 @@ import { ArrowDownLeft, ArrowUpRight, CalendarDays, FileText, Landmark } from "l
 
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import { EmptyState, ErrorState, SkeletonBlock } from "@/components/feedback";
+import { IsoBankCard } from "@/features/accounts/components/IsoBankCard";
+import { usePrivacyMode } from "@/components/providers/PrivacyModeProvider";
+import { PRIVACY_PLACEHOLDER } from "@/lib/format/mask";
 import { Card } from "@/components/ui/card";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { DocumentActions } from "@/features/documents/components/DocumentActions";
@@ -32,6 +35,7 @@ const STATUS_PRESENTATION: Record<
 export function StatementPreview({ reference }: { reference: string }) {
   const { language } = useLanguage();
   const en = language === "en";
+  const { privacyMode } = usePrivacyMode();
   const { data, isPending, isError, refetch } = useStatementDetail(reference);
 
   if (isPending) return <SkeletonBlock lines={8} />;
@@ -50,7 +54,7 @@ export function StatementPreview({ reference }: { reference: string }) {
   }
 
   const money = (minor: number) =>
-    formatMoneyFromMinor(minor, {
+    privacyMode ? PRIVACY_PLACEHOLDER : formatMoneyFromMinor(minor, {
       currency: data.currency,
       minorUnitScale: 10 ** data.minorUnit,
     });
@@ -82,11 +86,15 @@ export function StatementPreview({ reference }: { reference: string }) {
 
   return (
     <div className="space-y-5">
-      <Card className="relative overflow-hidden border-primary/15 bg-gradient-to-br from-primary/[0.09] via-card to-card p-4 sm:p-6 print:border-0 print:shadow-none">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-16 size-48 rounded-full bg-primary/[0.06] blur-2xl"
-        />
+      <IsoBankCard
+        eyebrow={data.currency}
+        label={en ? "Closing balance" : "Solde de clôture"}
+        value={money(data.closingBalanceMinor)}
+        caption={`${formatDate(data.periodStart, en ? "en-GB" : "fr-FR")} – ${formatDate(inclusiveEnd, en ? "en-GB" : "fr-FR")}`}
+        maskedNumber={data.accountMaskedNumber}
+        footerRight={en ? "Account statement" : "Relevé de compte"}
+      />
+      <section className="border-b border-border pb-5">
         <div className="relative flex flex-col gap-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3">
@@ -108,7 +116,7 @@ export function StatementPreview({ reference }: { reference: string }) {
             <StatusBadge label={en ? status.en : status.fr} tone={status.tone} />
           </div>
 
-          <div className="grid gap-3 rounded-xl border border-border/70 bg-background/65 p-3 sm:grid-cols-2 sm:p-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex min-w-0 items-start gap-3">
               <Landmark aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               <div className="min-w-0 space-y-1">
@@ -128,13 +136,13 @@ export function StatementPreview({ reference }: { reference: string }) {
                 <p className="text-caption text-muted-foreground">
                   {en ? "Statement period" : "Période du relevé"}
                 </p>
-                <p className="text-sm font-semibold text-foreground">
-                  {formatDate(data.periodStart)} – {formatDate(inclusiveEnd)}
+                <p className="font-mono tabular-nums text-sm font-semibold text-foreground">
+                  {formatDate(data.periodStart, en ? "en-GB" : "fr-FR")} – {formatDate(inclusiveEnd, en ? "en-GB" : "fr-FR")}
                 </p>
                 <p className="text-caption text-muted-foreground">
                   {data.transactionCount} {en ? "transactions" : "opérations"}
                   {data.generatedAt
-                    ? ` · ${en ? "Issued" : "Émis"} ${formatDate(data.generatedAt)}`
+                    ? ` · ${en ? "Issued" : "Émis"} ${formatDate(data.generatedAt, en ? "en-GB" : "fr-FR")}`
                     : ""}
                 </p>
               </div>
@@ -156,7 +164,7 @@ export function StatementPreview({ reference }: { reference: string }) {
             </p>
           ) : null}
         </div>
-      </Card>
+      </section>
 
       <section aria-labelledby="statement-balances-title" className="space-y-3">
         <div className="flex items-end justify-between gap-3">
@@ -180,7 +188,7 @@ export function StatementPreview({ reference }: { reference: string }) {
             >
               <p className="text-caption leading-snug text-muted-foreground">{cell.label}</p>
               <p
-                className={`break-words text-numeric text-sm font-semibold sm:text-base ${cell.highlight ? "text-primary" : "text-foreground"}`}
+                className={`break-words font-mono tabular-nums text-sm font-semibold sm:text-base ${cell.highlight ? "text-primary" : "text-foreground"}`}
               >
                 {cell.value}
               </p>
@@ -219,10 +227,10 @@ export function StatementPreview({ reference }: { reference: string }) {
               return (
                 <li
                   key={line.reference}
-                  className="flex min-w-0 items-center gap-3 px-4 py-3.5 sm:px-5"
+                  className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3 px-4 py-3.5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:px-5"
                 >
                   <span
-                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl ${isCredit ? "bg-success-muted text-success" : "bg-surface-sunken text-muted-foreground"}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${isCredit ? "bg-success-muted text-success" : "bg-surface-sunken text-muted-foreground"}`}
                   >
                     <DirectionIcon aria-hidden className="size-4" />
                   </span>
@@ -231,18 +239,18 @@ export function StatementPreview({ reference }: { reference: string }) {
                       {line.description}
                     </p>
                     <p className="break-all text-caption text-muted-foreground">
-                      {formatDate(line.occurredAt)} ·{" "}
+                      {formatDate(line.occurredAt, en ? "en-GB" : "fr-FR")} ·{" "}
                       <span className="font-mono">{line.reference}</span>
                     </p>
                   </div>
-                  <div className="shrink-0 space-y-1 text-right">
+                  <div className="col-start-2 min-w-0 space-y-1 text-right sm:col-start-3">
                     <p
-                      className={`text-numeric text-sm font-semibold ${isCredit ? "text-success" : "text-foreground"}`}
+                      className={`font-mono tabular-nums text-sm font-semibold ${isCredit ? "text-success" : "text-foreground"}`}
                     >
                       {isCredit ? "+" : "−"}
                       {money(line.amountMinor)}
                     </p>
-                    <p className="text-numeric text-[11px] text-muted-foreground">
+                    <p className="font-mono tabular-nums text-[11px] text-muted-foreground">
                       {en ? "Balance" : "Solde"}: {money(line.balanceMinor)}
                     </p>
                   </div>
