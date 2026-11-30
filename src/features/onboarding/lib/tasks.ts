@@ -19,7 +19,7 @@ export type OnboardingTask = {
 
 export const ONBOARDING_FLOW: { id: string; label: string; route: AppPath }[] = [
   { id: "phone", label: "Téléphone", route: "/verify-contact" },
-  { id: "profile", label: "Informations", route: "/app/profile/personal" },
+  { id: "profile", label: "Informations", route: "/onboarding/profile" },
   { id: "address", label: "Adresse", route: "/onboarding/address" },
   { id: "documents", label: "Identité", route: "/onboarding/documents" },
   { id: "review", label: "Vérification", route: "/onboarding/review" },
@@ -103,7 +103,7 @@ export function buildOnboardingTasks(context: CustomerContext): OnboardingTask[]
       description: "Nom, date de naissance, nationalité, pays de résidence et profession.",
       status: profileDone ? "done" : emailDone && phoneDone ? "current" : "todo",
       required: true,
-      route: "/app/profile/personal",
+      route: "/onboarding/profile",
     },
     {
       id: "address",
@@ -159,7 +159,7 @@ export function nextOnboardingRoute(context: CustomerContext): AppPath {
   if (isSubmitted(context) || hasDeferredDocuments(context)) return "/onboarding/status";
   if (!context.emailVerified) return "/verify-email";
   if (!context.profile.phone || !context.profile.phone_verified_at) return "/verify-contact";
-  if (!isProfileComplete(context)) return "/app/profile/personal";
+  if (!isProfileComplete(context)) return "/onboarding/profile";
   if (!context.address) return "/onboarding/address";
   if (!hasIdentityDocument(context) || !hasProofOfAddress(context)) return "/onboarding/documents";
   return "/onboarding/review";
