@@ -431,7 +431,7 @@ test("le tableau financier bascule vers une liste mobile au lieu de forcer un ta
   assert.match(history, /<TransactionList/);
   assert.match(history, /<TransactionTable/);
   assert.match(list, /native-list/);
-  assert.match(table, /overflow-x-auto rounded-xl border/);
+  assert.match(table, /overflow-x-auto native-surface rounded-2xl border/);
 });
 
 test("le socle tactile 5.5 conserve des zones d'action d'au moins 44px", () => {

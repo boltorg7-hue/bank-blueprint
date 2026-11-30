@@ -177,17 +177,15 @@ test("post-login resumes the first incomplete server-backed onboarding step", ()
   assert.ok(routing.includes("The customer shell presents a retry state"));
 });
 
-test("email confirmation page resumes the saved profile step and never sends an active session to sign-in on context errors", () => {
+test("email confirmation page requires explicit confirmation and provides a sign-out path", () => {
   const page = read("src/routes/email-verified.tsx");
-  const tasks = read("src/features/onboarding/lib/tasks.ts");
-  assert.ok(page.includes("A single-purpose confirmation page"));
-  assert.ok(page.includes("remaining profile steps live in the customer space"));
-  assert.ok(page.includes('to="/app/dashboard"'));
-  assert.ok(page.includes("Votre adresse e-mail est confirmée"));
-  assert.ok(page.includes("Complete the rest of your profile"));
-  assert.ok(page.includes("Complete the rest of your profile"));
-  assert.ok(tasks.includes('route: "/app/profile/personal"'));
-  assert.ok(page.includes('<Link to="/app/dashboard">'));
+  assert.ok(page.includes("Landing page after the confirmation link"));
+  assert.ok(page.includes("Confirm it is you to continue opening your account."));
+  assert.ok(page.includes("confirm-identity"));
+  assert.ok(page.includes("Confirm and continue"));
+  assert.ok(page.includes('navigate({ to: "/onboarding" })'));
+  assert.ok(page.includes("This is not me — sign out"));
+  assert.ok(page.includes("supabase.auth.signOut"));
 });
 
 test("initial signup confirmation link is intentionally accepted without a resend nonce", () => {
