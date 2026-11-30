@@ -149,25 +149,18 @@ export async function updateProfile(userId: string, input: unknown) {
 
 export async function updateAddress(userId: string, input: unknown) {
   const data = permanentAddressSchema.parse(input);
-  const payload = {
-    user_id: userId,
-    country: data.country,
-    address_line1: data.addressLine1,
-    address_line2: data.addressLine2 || null,
-    city: data.city,
-    region: data.region || null,
-    postal_code: data.postalCode || null,
-    is_primary: true,
-  };
-  const { data: current } = await admin
-    .from("customer_addresses")
-    .select("id")
-    .eq("user_id", userId)
-    .eq("is_primary", true)
-    .maybeSingle();
-  const { error } = current
-    ? await admin.from("customer_addresses").update(payload).eq("id", current.id)
-    : await admin.from("customer_addresses").insert(payload);
+  const { error } = await admin.rpc(
+    "customer_update_primary_address" as never,
+    {
+      _user_id: userId,
+      _country: data.country,
+      _address_line1: data.addressLine1,
+      _address_line2: data.addressLine2 || null,
+      _city: data.city,
+      _region: data.region || null,
+      _postal_code: data.postalCode || null,
+    } as never,
+  );
 
   if (error) throw new ProfileError("ADDRESS_UPDATE_FAILED");
   return { ok: true };
